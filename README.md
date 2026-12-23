@@ -28,6 +28,16 @@ stellar contract build       # WASM en target/wasm32v1-none/release/
 Compilar un WASM no actualiza el contrato ya desplegado. Para desplegar o
 actualizar, ver la [guía de testnet](docs/despliegue-testnet.md).
 
+Las carpetas `test_snapshots/` se versionan a propósito: muestran si cambió
+el comportamiento de un contrato. Si lo cambias adrede, corre `cargo test`
+y commitea los snapshots nuevos junto con el cambio.
+
+## Ramas
+
+- `dev`: aquí se trabaja.
+- `main`: lo que está listo. Solo recibe cambios por pull request desde `dev`,
+  con las comprobaciones en verde.
+
 ## Relación con los demás repos
 
 - [primerpaso-backend](https://github.com/PrimerPasoBank/primerpaso-backend):
