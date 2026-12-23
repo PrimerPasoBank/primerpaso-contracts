@@ -1,0 +1,21 @@
+name: Verificaciones
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  contratos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+          components: rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --locked
+      - run: cargo fmt --all -- --check
+      - name: Instalar Stellar CLI
+        uses: stellar/stellar-cli@v28.1.0
+      - run: stellar contract build
