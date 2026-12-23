@@ -23,7 +23,8 @@ prueba, sin valor real. Desplegado el 2026-10-17.
 | Estudiante de demo | `primerpaso-demo-estudiante` | `GBSAUPHFJT526CUAYIF3ZQ6JDP3OKPFJF3UU5QOHAPADYYVTUFK3L5O5` |
 
 Las llaves privadas viven solo en el Stellar CLI de esta máquina
-(`stellar keys show <identidad>`) y en `app/.env.local`. **Nunca se suben al
+(`stellar keys show <identidad>`) y en el `.env.local` del backend
+([primerpaso-backend](https://github.com/PrimerPasoBank/primerpaso-backend)). **Nunca se suben al
 repositorio.**
 
 ## Parámetros iniciales (`get_params`)
@@ -70,7 +71,7 @@ Con el estudiante de demo: garantía 1.250 → préstamo 1.000 en 10 cuotas
 
 ## Cómo volver a desplegar
 
-1. Compilar: en `/contracts`, `stellar contract build`.
+1. Compilar: en la raíz de este repo, `stellar contract build`.
 2. Identidades: `stellar keys generate primerpaso-<rol> --network testnet --fund`
    (admin, operator, treasury, issuer, sep10).
 3. USDC de prueba: `stellar contract asset deploy --asset USDC:<issuer> --source primerpaso-issuer --network testnet`,
@@ -82,7 +83,7 @@ Con el estudiante de demo: garantía 1.250 → préstamo 1.000 en 10 cuotas
    - `loan.initialize(admin, treasury, history, usdc, params)`
    - `loan.set_operator(operator, true)`
 6. Allowance del pool: `usdc.approve(treasury, loan, monto, live_until_ledger)`.
-7. Copiar las direcciones a `app/.env.local`.
+7. Copiar las direcciones al `.env.local` del backend y a `deploy-testnet.json`.
 
 > Las cuentas clásicas (G...) necesitan **trustline** al USDC de prueba antes
 > de recibirlo. Los contratos (C...) no la necesitan.
@@ -95,7 +96,7 @@ Con el estudiante de demo: garantía 1.250 → préstamo 1.000 en 10 cuotas
 
 La dirección y los datos se conservan; solo cambia el código.
 
-1. En `/contracts`: `stellar contract build`.
+1. En la raíz de este repo: `stellar contract build`.
 2. Subir el código: `stellar contract upload --wasm target/wasm32v1-none/release/loan.wasm --source primerpaso-admin --network testnet` (devuelve el hash).
 3. `stellar contract invoke --id <loan> --source primerpaso-admin --network testnet -- upgrade --wasm_hash <hash>`.
 
@@ -109,30 +110,16 @@ archiva y ya no se puede leer ni liquidar sin restaurarlo.
   la red, ~6 meses).
 - `bump(loan_id)` renueva esa vida; cualquiera puede llamarlo y no cambia datos.
 - El cron (`/api/cron/indexer`) llama `bump` a los préstamos activos con menos
-  de 7 días de vida. A mano: `npm run renovar` en `/app`.
+  de 7 días de vida. A mano: `npm run renovar` en el backend.
 - Desde la CLI, `bump` necesita `--send=yes`: como no escribe datos, la CLI
   por defecto solo lo simula.
 
-## Base de datos (Supabase)
+## Base de datos
 
-La estructura completa está versionada en `supabase/migrations/`:
-
-| Archivo | Contenido |
-| --- | --- |
-| `0001_init.sql` | Extensiones, enums, tablas, índices, funciones, vistas, triggers, RLS, políticas y la configuración inicial de la plataforma. |
-| `0002_auth_y_storage.sql` | Trigger que crea el perfil al registrarse, buckets `kyc-docs` y `receipts`, y la política de `kyc-docs`. |
-| `0003_indexer_idempotente.sql` | Índices únicos del indexador y el candado `indexer_lock`. |
-| `0004_limite_intentos_auth.sql` | Contador de intentos de autenticación en PostgreSQL. |
-| `0005_consistencia.sql` | Cursor persistente, transacciones preparadas y unicidad de solicitudes en curso. |
-
-Proyecto nuevo: aplicarlas en orden desde el **SQL Editor** de Supabase. Los
-cambios futuros van en un archivo nuevo, nunca editando uno ya
-aplicado.
-
-Tipos de TypeScript: `npm run db:types` en `/app` los genera desde la base real
-(usa `DATABASE_URL` de `.env.local`; no necesita `supabase login` ni Docker).
+Las migraciones de Supabase y los tipos de TypeScript viven en el backend
+([primerpaso-backend](https://github.com/PrimerPasoBank/primerpaso-backend), carpeta `supabase/migrations/`).
 
 `history.bump(borrower)` requiere actualizar el WASM de history. Ver
-[operación, recuperación y pruebas](operacion-y-pruebas.md). Las direcciones y
+[operación, recuperación y pruebas](https://github.com/PrimerPasoBank/primerpaso-backend/blob/main/docs/operacion-y-pruebas.md). Las direcciones y
 hashes anteriores documentan el despliegue histórico; no certifican que esta
 actualización ya esté desplegada.
