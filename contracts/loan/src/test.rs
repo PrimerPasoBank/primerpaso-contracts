@@ -9,6 +9,8 @@ use soroban_sdk::{
     token::{StellarAssetClient, TokenClient},
     vec, Address, Env, IntoVal, Map, Symbol, Val, Vec,
 };
+mod cuenta_contrato;
+
 const T0: u64 = 1_700_000_000;
 /// Periodo mensual (30 días).
 const MES: u64 = 2_592_000;
